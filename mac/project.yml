@@ -1,0 +1,71 @@
+name: Agasthiyar
+options:
+  bundleIdPrefix: com.agasthiyar.guard
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: 6.0
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: "2J4AA53RZA" # Personal Team (Sri saravana Konganapuram Narasimma Bharathi)
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Agasthiyar:
+    type: application
+    platform: macOS
+    sources:
+      - path: Agasthiyar/Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.agasthiyar.guard
+        PRODUCT_NAME: Agasthiyar
+        ENABLE_HARDENED_RUNTIME: YES
+        MACOSX_DEPLOYMENT_TARGET: "15.0"
+    entitlements:
+      path: Agasthiyar/Agasthiyar.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - group.com.agasthiyar.guard
+        # com.apple.developer.family-controls: true
+        # ^ Removed temporarily — confirmed live 2026-09-05 that a free Personal Team cannot
+        # provision this entitlement ("Entitlement com.apple.developer.family-controls not found
+        # and could not be included in profile"). Re-add once enrolled in the paid Apple
+        # Developer Program ($99/yr) — see Claude.md's macOS section for the corrected note.
+    info:
+      path: Agasthiyar/Info.plist
+      properties:
+        CFBundleDisplayName: Agasthiyar
+        LSUIElement: false
+        NSHumanReadableCopyright: ""
+        LSApplicationCategoryType: public.app-category.productivity
+
+  AgasthiyarTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AgasthiyarTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.agasthiyar.guard.tests
+        MACOSX_DEPLOYMENT_TARGET: "15.0"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Agasthiyar
+
+schemes:
+  Agasthiyar:
+    build:
+      targets:
+        Agasthiyar: all
+        AgasthiyarTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - AgasthiyarTests

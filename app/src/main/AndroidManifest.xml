@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- The override-reason judgment call is the sole network use in the app (Section 2 step 4). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Keeps the Pomodoro countdown alive (and visible via its notification) while backgrounded. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!--
+      Needed for the Pomodoro phase-end alarm (PomodoroAlarmScheduler). Declaring it is enough
+      on most OS versions/devices — no runtime prompt — but PomodoroAlarmScheduler still checks
+      AlarmManager.canScheduleExactAlarms() before using setAlarmClock() and falls back to an
+      inexact alarm otherwise, since a Samsung One UI device was found live to enforce this
+      permission strictly even for setAlarmClock(), which crashed the whole app on Start before
+      this was added.
+    -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!--
+      Needed for class-lock's DND toggling (Section 5). Declaring this normal permission is
+      what makes the app appear at all in the system's "Do Not Disturb access" grant list —
+      without it, ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS silently omits the app on at
+      least some OEM skins (found live on a Samsung One UI device; the stock AOSP emulator's
+      settings UI doesn't filter this way, which is why this was missed until real-hardware
+      testing).
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!--
+      Lets us resolve display names/icons for other apps (the block intercept, the
+      Work-app list) without the much heavier, Play-scrutinized QUERY_ALL_PACKAGES
+      permission — this covers every launchable app, which is all we actually need.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".AgasthiyarApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Agasthiyar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Agasthiyar"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".blocking.InterceptActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=":intercept"
+            android:theme="@style/Theme.Agasthiyar" />
+
+        <activity
+            android:name=".monitoring.NudgeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=":nudge"
+            android:theme="@style/Theme.Agasthiyar" />
+
+        <service
+            android:name=".accessibility.AgasthiyarAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <service
+            android:name=".pomodoro.PomodoroTimerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user-started Pomodoro focus timer counting down and visible in the notification shade while the app is backgrounded." />
+        </service>
+
+        <service
+            android:name=".pomodoro.PomodoroAlarmSoundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Plays and lets the user stop the Pomodoro phase-end alarm sound triggered by PomodoroAlarmReceiver." />
+        </service>
+
+        <receiver
+            android:name=".pomodoro.PomodoroAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".deviceadmin.AgasthiyarDeviceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_receiver" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>
